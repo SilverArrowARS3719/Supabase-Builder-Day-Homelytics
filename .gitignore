@@ -48,3 +48,7 @@ next-env.d.ts
 # keep the committed template
 !.env.example
 tests/shots/
+node_modules/
+.next/
+coverage/
+dist/

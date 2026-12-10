@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { Badge, Button, Card, Checkbox, EmptyState, PageHeader, Select, TextField } from "@/components/ui";
 import { QueryBoundary } from "@/components/app/QueryBoundary";
@@ -77,27 +77,24 @@ export default function ChallengesPage() {
     const [rules, members] = await Promise.all([r.getRules(), r.listMembers()]);
     return { rules, members };
   });
-  const [challenges, setChallenges] = useState<Challenge[] | null>(null);
+  // Client-only page (renders inside <AppFrame> after the profile resolves), so reading localStorage lazily is safe.
+  const [storedChallenges, setChallenges] = useState<Challenge[] | null>(() => readStored());
   const [open, setOpen] = useState(false);
-  const [eligible, setEligible] = useState<string[]>([]);
+  const [pickedEligible, setEligible] = useState<string[]>([]);
 
-  const memberKey = q.status === "ready" ? q.data.members.map((m) => m.id).join("|") : "";
   const challengesOn = q.status === "ready" ? q.data.rules.allowBonusChallenges : false;
+  const kidIds = q.status === "ready" ? q.data.members.filter((m) => m.role === "child").map((m) => m.id) : [];
+  const membersData = q.status === "ready" ? q.data.members : null;
+  const challenges = useMemo<Challenge[] | null>(
+    () => storedChallenges ?? (membersData ? (challengesOn ? starter(membersData.filter((m) => m.role === "child")) : []) : null),
+    [storedChallenges, membersData, challengesOn],
+  );
+  const eligible = pickedEligible.length ? pickedEligible : kidIds;
 
+  // Persist the first seeded set once (no state updates here).
   useEffect(() => {
-    if (q.status !== "ready") return;
-    const kids = q.data.members.filter((m) => m.role === "child");
-    const stored = readStored();
-    if (stored == null) {
-      const seeded = challengesOn ? starter(kids) : [];
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-      setChallenges(seeded);
-      setEligible(kids.map((kid) => kid.id));
-      return;
-    }
-    setChallenges(stored);
-    setEligible((current) => (current.length ? current : kids.map((kid) => kid.id)));
-  }, [q.status, memberKey, challengesOn, q]);
+    if (storedChallenges == null && challenges) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(challenges));
+  }, [storedChallenges, challenges]);
 
   function save(next: Challenge[]) {
     setChallenges(next);

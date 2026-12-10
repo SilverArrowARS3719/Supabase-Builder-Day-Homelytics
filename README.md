@@ -17,3 +17,10 @@ Env var names (never commit values): `SUPABASE_URL`, `SUPABASE_ANON_KEY`
 ## Docs
 - `AGENTS.md`: product mission, ownership, acceptance checklist
 - `docs/CONVENTIONS.md`: shared contracts, path ownership, reserved routes
+
+## Backend (from Cursor, work/cursor)
+
+
+Family chore and encouragement platform. This branch (`work/cursor`) is the backend slice: fair allocation, the points ledger, reward and extra-chore rules, and the Supabase repository.
+
+Setup, migrations, and tests are in [HANDOFF.md](HANDOFF.md). The logo is `public/brand/homelytics-logo.jpg`.

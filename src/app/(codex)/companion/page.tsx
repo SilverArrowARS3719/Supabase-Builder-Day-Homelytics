@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Badge, Button, Card, PageHeader } from "@/components/ui";
 import { useQuery } from "@/lib/data/hooks";
 import { useMe } from "@/lib/session/session";
@@ -29,21 +29,17 @@ export default function CompanionPage() {
   const me = useMe();
   const assignments = useQuery((r) => r.listAssignments({ memberId: me.id }));
   const balance = useQuery((r) => r.getBalance(me.id));
-  const [selected, setSelected] = useState(0);
+  const storageKey = `homelytics.companion.${me.id}`;
+  // Client-only page (inside <AppFrame>), so localStorage can be read in the initializer.
+  const [selected, setSelected] = useState(() => {
+    const stored = window.localStorage.getItem(storageKey);
+    const index = stored ? companions.findIndex((item) => item.name === stored) : -1;
+    return index >= 0 ? index : 0;
+  });
   const [messageIndex, setMessageIndex] = useState(0);
   const [mood, setMood] = useState("😊");
   const [speaking, setSpeaking] = useState(false);
-  const [ready, setReady] = useState(false);
-  const storageKey = `homelytics.companion.${me.id}`;
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem(storageKey);
-    if (stored) {
-      const index = companions.findIndex((item) => item.name === stored);
-      if (index >= 0) setSelected(index);
-    }
-    setReady(true);
-  }, [storageKey]);
+  const ready = true;
 
   const pet = companions[selected];
   const done = assignments.status === "ready" ? assignments.data.filter((a) => a.status === "awarded").length : 0;

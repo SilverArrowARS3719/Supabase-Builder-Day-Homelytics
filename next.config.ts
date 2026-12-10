@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
  *
  * Env contract: AGENTS.md / .env.example use plain names (SUPABASE_URL,
  * SUPABASE_ANON_KEY). Only the URL + anon key are exposed to the browser,
- * remapped to NEXT_PUBLIC_*. SUPABASE_SERVICE_ROLE_KEY is intentionally NOT
+ * remapped to NEXT_PUBLIC_*. The service-role key is intentionally NOT
  * mapped: it is server-only and must never reach client code.
  */
 const nextConfig: NextConfig = {

@@ -1,5 +1,5 @@
-# FairNest Project — AGENTS.md
-> Working project name: FairNest (temporary; naming research is in progress).
+# Homelytics — AGENTS.md
+> Product name: Homelytics (locked by the project lead). FairNest was the temporary working title.
 > Read this file before implementing, editing, integrating, or testing project code.
 > The project lead's latest instructions override older planning notes.
 
