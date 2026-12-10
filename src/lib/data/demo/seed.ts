@@ -357,6 +357,23 @@ export function seedState(opts: SeedOptions = {}): DemoState {
       createdAt: sub.submittedAt,
     });
 
+    state.ledger.push({
+      id: "le_seed_withhold_dishwasher",
+      householdId: H,
+      memberId: "m_ari",
+      type: "points_withheld",
+      status: "withheld",
+      pointsDelta: 0,
+      refs: { choreId: "ch_dishwasher", assignmentId: "as_1" },
+      actorId: parentId,
+      reason: "Cups weren't on the top rack, so check 3 isn't met yet.",
+      evidenceRef: null,
+      summary: "Points withheld for Ari’s “Load the dishwasher”",
+      metadata: {},
+      idempotencyKey: "withhold:seed:as_1",
+      createdAt: new Date(Date.now() - 8 * 60000).toISOString(),
+    });
+
     // Child reward goals: one approved (progress visible) and one pending.
     state.rewards.push({
       id: "rw_headphones",

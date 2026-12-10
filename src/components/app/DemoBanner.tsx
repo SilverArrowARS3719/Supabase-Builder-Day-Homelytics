@@ -15,7 +15,7 @@ export function DemoBanner() {
   if (!repo.isDemo) return null;
   return (
     <>
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-sun-500 px-3 py-1.5 text-center text-xs font-semibold text-forest-950">
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-gold-500 px-3 py-1.5 text-center text-xs font-semibold text-indigo-950">
         <span>
           DEMO MODE: sample family, saved only in this browser. Profile switching is not real sign-in.
         </span>
