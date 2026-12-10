@@ -1,0 +1,31 @@
+import type { Metadata, Viewport } from "next";
+import { Inter, Nunito } from "next/font/google";
+import "./globals.css";
+import { AppProviders } from "@/components/app/providers";
+
+const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], weight: ["600", "700", "800"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: { default: "Homelytics", template: "%s · Homelytics" },
+  description: "Share the work fairly. Celebrate the effort. Chores, points and rewards for the whole family.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b1325",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${nunito.variable} ${inter.variable}`}>
+      <body>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-control focus:bg-gold-500 focus:text-indigo-900 focus:px-4 focus:py-2 focus:font-semibold">
+          Skip to content
+        </a>
+        <AppProviders>{children}</AppProviders>
+      </body>
+    </html>
+  );
+}

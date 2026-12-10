@@ -1,270 +1,270 @@
-/**
- * HomelyticsRepository is the use-case API the UI calls.
- * Claude's in-memory DemoRepository and this Supabase implementation both satisfy it.
- * At integration, swap the provider. Do not add a second activity history.
- */
-
 import type {
   Appeal,
-  AppealStatus,
-  AssignmentStatus,
-  BonusChallenge,
+  AppealKind,
   Chore,
   ChoreAssignment,
-  ChoreStatus,
   Completion,
-  Decision,
+  DateString,
   DecisionKind,
   ExtraChoreRequest,
-  FairnessSummary,
   Household,
   HouseholdRules,
+  ID,
+  ItemFeedback,
+  LedgerCategory,
   LedgerEvent,
-  LedgerEventType,
   Member,
-  OverduePolicy,
-  QualityCriterion,
   Recurrence,
+  RecurrenceStatus,
   Redemption,
-  RedemptionAction,
   Reward,
   RewardRequest,
-  Role,
+  AssignmentStatus,
+  WorkloadSummary,
 } from "../contracts/types";
 
-export interface CreateMemberInput {
-  householdId: string;
+/**
+ * HomelyticsRepository: the one data-access contract the UI talks to.
+ *
+ * - Claude (work/claude) ships `DemoRepository` (in-memory + localStorage,
+ *   clearly labelled demo mode) at src/lib/data/demo/.
+ * - Cursor (work/cursor) ships the Supabase implementation at
+ *   src/lib/data/supabase/ plus the domain rules in src/lib/domain/ (allocation,
+ *   ledger, reward rules). Integration = swap the provider in
+ *   src/lib/data/provider.tsx; screens do not change.
+ *
+ * `actorId` is passed explicitly so the demo can simulate profile switching.
+ * In production the actor MUST be derived from the authenticated session on
+ * the server; permissions are enforced server/database-side (RLS), never just
+ * by hiding UI controls.
+ *
+ * Every implementation must throw `HomelyticsError` (../contracts/errors) with
+ * the documented codes for business-rule violations.
+ */
+
+export type Unsubscribe = () => void;
+
+/* ---------------------------- inputs ---------------------------- */
+
+export interface NewMemberInput {
   name: string;
-  role: Role;
-  age?: number | null;
+  role: Member["role"];
+  age: number | null;
+  avatar: string;
+  color: string;
 }
 
-export interface UpdateMemberInput {
-  name?: string;
-  age?: number | null;
-}
-
-export interface CreateChoreInput {
-  householdId: string;
+export interface ChoreInput {
   name: string;
-  description?: string;
-  room?: string | null;
-  difficultyPoints: number;
-  estimatedMinutes?: number | null;
-  minAge?: number | null;
-  suitabilityTags?: string[];
-  eligibleMemberIds?: string[] | null;
-  fixedMemberId?: string | null;
-  recurrence?: Recurrence;
-  status?: ChoreStatus;
-  qualityCriteria?: QualityCriterion[];
-  evidenceRequired?: boolean;
-  reviewRequired?: boolean;
-  undesirable?: boolean;
-  points?: number;
-}
-
-export interface UpdateChoreInput {
-  name?: string;
-  description?: string;
-  room?: string | null;
-  difficultyPoints?: number;
-  estimatedMinutes?: number | null;
-  minAge?: number | null;
-  suitabilityTags?: string[];
-  eligibleMemberIds?: string[] | null;
-  fixedMemberId?: string | null;
-  recurrence?: Recurrence;
-  status?: ChoreStatus;
-  qualityCriteria?: QualityCriterion[];
-  evidenceRequired?: boolean;
-  reviewRequired?: boolean;
-  undesirable?: boolean;
-  points?: number;
-}
-
-export interface PlanWeekInput {
-  householdId: string;
-  /** Monday, YYYY-MM-DD. */
-  weekStart: string;
-  overrides?: { choreId: string; dueOn: string; memberId: string }[];
+  description: string;
+  room: string;
+  effortPoints: number;
+  rewardPoints: number;
+  estimatedMinutes: number | null;
+  eligibility: Chore["eligibility"];
+  checklist: { text: string }[];
+  recurrence: Omit<Recurrence, "status"> & { status?: RecurrenceStatus };
+  requiresReview: boolean;
+  evidenceRequired: boolean;
 }
 
 export interface AssignmentFilter {
-  memberId?: string;
-  weekStart?: string;
-  status?: AssignmentStatus;
+  from?: DateString;
+  to?: DateString;
+  memberId?: ID;
+  status?: AssignmentStatus[];
+}
+
+export interface AssignInput {
+  choreId: ID;
+  assigneeId: ID;
+  dueDate: DateString;
+  fixed?: boolean;
+  source?: ChoreAssignment["source"];
+}
+
+/** Result of planning a week: what was created and why. */
+export interface PlanWeekResult {
+  created: ChoreAssignment[];
+  /** Chores that could not be placed (e.g. no eligible member) with a reason. */
+  skipped: { choreId: ID; dueDate: DateString; reason: string }[];
 }
 
 export interface SubmitCompletionInput {
-  assignmentId: string;
-  checkedCriterionIds?: string[];
-  note?: string | null;
-  evidencePath?: string | null;
+  assignmentId: ID;
+  checkedItemIds: ID[];
+  note?: string;
+  evidenceRef?: string | null;
 }
 
 export interface DecideCompletionInput {
-  completionId: string;
+  completionId: ID;
   kind: DecisionKind;
-  reason?: string | null;
-  feedbackCriterionIds?: string[];
-  evidencePath?: string | null;
-}
-
-export interface DecideCompletionResult {
-  decision: Decision;
-  event: LedgerEvent;
+  /** Optional override of chore.rewardPoints when awarding. */
+  points?: number;
+  /** REQUIRED when kind === "withhold". */
+  reason?: string;
+  evidenceRef?: string | null;
+  itemFeedback?: ItemFeedback[];
 }
 
 export interface SubmitAppealInput {
-  decisionId: string;
+  completionId: ID;
+  kind: AppealKind;
   message: string;
 }
 
 export interface ResolveAppealInput {
-  appealId: string;
-  resolution: Exclude<AppealStatus, "pending">;
-  note?: string | null;
-}
-
-export interface CreateRewardInput {
-  householdId: string;
-  name: string;
-  description?: string;
-  cataloguePoints?: number | null;
-}
-
-export interface RequestRewardInput {
-  proposedName: string;
-  proposedDescription?: string;
-}
-
-export interface DecideRewardRequestInput {
-  requestId: string;
-  accept: boolean;
-  targetPoints?: number;
-  conditions?: string | null;
-  rejectionReason?: string | null;
-}
-
-export interface RequestRedemptionInput {
-  rewardRequestId?: string;
-  rewardId?: string;
-}
-
-export interface DecideRedemptionInput {
-  redemptionId: string;
-  action: RedemptionAction;
-  reason?: string | null;
-}
-
-export interface RequestExtraChoreInput {
-  note: string;
-}
-
-export interface DecideExtraChoreInput {
-  requestId: string;
-  action: "approve" | "reject" | "assign";
-  choreId?: string;
-  dueOn?: string;
-  reason?: string | null;
-}
-
-export interface LedgerFilter {
-  memberId?: string;
-  types?: LedgerEventType[];
-  /** Withheld chore points and deductions, for the rejected-points history. */
-  withheldOrDeductedOnly?: boolean;
-  limit?: number;
+  appealId: ID;
+  /**
+   * approved   -> parent reverses a withhold; points awarded (once).
+   * redo       -> assignment goes back to the child.
+   * maintained -> decision stands; explanation required.
+   */
+  outcome: "approved" | "redo" | "maintained";
+  explanation: string;
 }
 
 export interface AdjustPointsInput {
-  memberId: string;
-  /** Negative deducts. Positive is an adjustment. Zero is rejected. */
-  pointsDelta: number;
+  memberId: ID;
+  /** Signed. Negative = deduction. Zero is not allowed. */
+  delta: number;
+  /** REQUIRED (also for positive adjustments, for the audit trail). */
   reason: string;
-  evidencePath?: string | null;
+  evidenceRef?: string | null;
 }
 
-export interface UpdateHouseholdRulesInput {
-  householdId: string;
-  completionRequiresApproval: boolean;
-  childrenCanRequestExtraChores: boolean;
-  childrenCanRequestCustomRewards: boolean;
-  bonusChallengesEnabled: boolean;
-  overduePolicy: OverduePolicy;
+export interface LedgerFilter {
+  memberId?: ID;
+  categories?: LedgerCategory[];
+  /** Only withheld chore points and deductions. */
+  onlyWithheldOrDeducted?: boolean;
+  limit?: number;
 }
 
-export interface CreateBonusChallengeInput {
-  householdId: string;
+export interface RewardInput {
   title: string;
-  objective: string;
-  points: number;
-  deadline?: string | null;
-  eligibleMemberIds?: string[];
+  description: string;
+  emoji: string;
+  pointsCost: number;
+  conditions?: string;
 }
 
-export interface DecideBonusChallengeInput {
-  challengeId: string;
-  kind: DecisionKind;
-  reason?: string | null;
+export interface DecideRewardRequestInput {
+  requestId: ID;
+  decision: "accept" | "reject";
+  /** REQUIRED on accept (parent-defined target, e.g. 250). */
+  targetPoints?: number;
+  conditions?: string;
+  /** REQUIRED on reject. */
+  reason?: string;
 }
 
-export interface UploadEvidenceInput {
-  householdId: string;
-  fileName: string;
-  contentType: string;
-  bytes: Uint8Array;
+export interface DecideRedemptionInput {
+  redemptionId: ID;
+  /** approve = parent OKs and points are spent once; fulfil = delivered. */
+  decision: "approve" | "reject" | "fulfil";
+  reason?: string;
 }
+
+export interface DecideExtraChoreInput {
+  requestId: ID;
+  decision: "approve" | "reject";
+  /** Required on approve: which chore to assign (must be eligible). */
+  choreId?: ID;
+  dueDate?: DateString;
+  reason?: string;
+}
+
+/* ---------------------------- contract ---------------------------- */
 
 export interface HomelyticsRepository {
-  getHousehold(householdId: string): Promise<Household | null>;
+  /** True for the in-memory demo adapter. The UI shows a DEMO banner. */
+  readonly isDemo: boolean;
 
-  listMembers(householdId: string): Promise<Member[]>;
-  getMember(memberId: string): Promise<Member | null>;
-  createMember(actorMemberId: string, input: CreateMemberInput): Promise<Member>;
-  updateMember(actorMemberId: string, memberId: string, input: UpdateMemberInput): Promise<Member>;
+  /** Notify when any data changes so hooks can refetch. */
+  subscribe(listener: () => void): Unsubscribe;
 
-  getHouseholdRules(householdId: string): Promise<HouseholdRules>;
-  updateHouseholdRules(actorMemberId: string, input: UpdateHouseholdRulesInput): Promise<HouseholdRules>;
+  /* household / members / rules */
+  getHousehold(): Promise<Household>;
+  updateHousehold(patch: Pick<Household, "name">): Promise<Household>;
+  listMembers(): Promise<Member[]>;
+  createMember(input: NewMemberInput, actorId: ID): Promise<Member>;
+  updateMember(id: ID, patch: Partial<NewMemberInput>, actorId: ID): Promise<Member>;
+  getRules(): Promise<HouseholdRules>;
+  updateRules(
+    patch: Partial<Omit<HouseholdRules, "householdId" | "updatedAt">>,
+    actorId: ID,
+  ): Promise<HouseholdRules>;
 
-  listChores(householdId: string): Promise<Chore[]>;
-  createChore(actorMemberId: string, input: CreateChoreInput): Promise<Chore>;
-  updateChore(actorMemberId: string, choreId: string, patch: UpdateChoreInput): Promise<Chore>;
+  /* chores (templates) */
+  listChores(opts?: { includeArchived?: boolean }): Promise<Chore[]>;
+  getChore(id: ID): Promise<Chore>;
+  createChore(input: ChoreInput, actorId: ID): Promise<Chore>;
+  updateChore(id: ID, patch: Partial<ChoreInput>, actorId: ID): Promise<Chore>;
+  setRecurrenceStatus(choreId: ID, status: RecurrenceStatus, actorId: ID): Promise<Chore>;
+  archiveChore(id: ID, actorId: ID): Promise<Chore>;
 
-  planWeek(actorMemberId: string, input: PlanWeekInput): Promise<ChoreAssignment[]>;
-  listAssignments(householdId: string, filter?: AssignmentFilter): Promise<ChoreAssignment[]>;
+  /* assignments (instances) + planner */
+  listAssignments(filter?: AssignmentFilter): Promise<ChoreAssignment[]>;
+  getAssignment(id: ID): Promise<ChoreAssignment>;
+  /** Throws NOT_ELIGIBLE for a chore marked ineligible for the assignee. */
+  assignChore(input: AssignInput, actorId: ID): Promise<ChoreAssignment>;
+  reassign(assignmentId: ID, assigneeId: ID, fixed: boolean, actorId: ID): Promise<ChoreAssignment>;
+  cancelAssignment(assignmentId: ID, actorId: ID): Promise<ChoreAssignment>;
+  /**
+   * Allocates the week's recurring + unassigned chores across eligible
+   * members by effort, rotating fairly, respecting fixed assignments.
+   * Idempotent: running twice must not create duplicates.
+   * (Demo adapter = simple placeholder; Cursor's engine replaces it.)
+   */
+  planWeek(weekStart: DateString, actorId: ID): Promise<PlanWeekResult>;
+  getWorkload(from: DateString, to: DateString): Promise<WorkloadSummary[]>;
 
-  submitCompletion(actorMemberId: string, input: SubmitCompletionInput): Promise<Completion>;
-  decideCompletion(actorMemberId: string, input: DecideCompletionInput): Promise<DecideCompletionResult>;
+  /* completion + decisions */
+  submitCompletion(input: SubmitCompletionInput, actorId: ID): Promise<Completion>;
+  listCompletions(filter?: {
+    status?: Completion["status"][];
+    memberId?: ID;
+  }): Promise<Completion[]>;
+  getCompletion(id: ID): Promise<Completion>;
+  /** Throws REASON_REQUIRED (withhold) and DUPLICATE_AWARD. */
+  decideCompletion(input: DecideCompletionInput, actorId: ID): Promise<Completion>;
 
-  submitAppeal(actorMemberId: string, input: SubmitAppealInput): Promise<Appeal>;
-  resolveAppeal(actorMemberId: string, input: ResolveAppealInput): Promise<Appeal>;
+  /* appeals */
+  submitAppeal(input: SubmitAppealInput, actorId: ID): Promise<Appeal>;
+  listAppeals(filter?: { status?: Appeal["status"][]; memberId?: ID }): Promise<Appeal[]>;
+  resolveAppeal(input: ResolveAppealInput, actorId: ID): Promise<Appeal>;
 
-  listRewards(householdId: string): Promise<Reward[]>;
-  createReward(actorMemberId: string, input: CreateRewardInput): Promise<Reward>;
-  requestReward(actorMemberId: string, input: RequestRewardInput): Promise<RewardRequest>;
-  listRewardRequests(householdId: string): Promise<RewardRequest[]>;
-  decideRewardRequest(actorMemberId: string, input: DecideRewardRequestInput): Promise<RewardRequest>;
+  /* points / ledger */
+  listLedger(filter?: LedgerFilter): Promise<LedgerEvent[]>;
+  /** Always derived from the ledger. */
+  getBalance(memberId: ID): Promise<number>;
+  /** Throws REASON_REQUIRED. */
+  adjustPoints(input: AdjustPointsInput, actorId: ID): Promise<LedgerEvent>;
 
-  requestRedemption(actorMemberId: string, input: RequestRedemptionInput): Promise<Redemption>;
-  decideRedemption(actorMemberId: string, input: DecideRedemptionInput): Promise<Redemption>;
-  listRedemptions(householdId: string, memberId?: string): Promise<Redemption[]>;
+  /* rewards */
+  listRewards(opts?: { includeInactive?: boolean }): Promise<Reward[]>;
+  createReward(input: RewardInput, actorId: ID): Promise<Reward>;
+  updateReward(id: ID, patch: Partial<RewardInput> & { active?: boolean }, actorId: ID): Promise<Reward>;
+  listRewardRequests(filter?: { status?: RewardRequest["status"][]; memberId?: ID }): Promise<RewardRequest[]>;
+  /** Throws RULE_DISABLED if the household turned custom requests off. */
+  requestReward(input: { title: string; description: string }, actorId: ID): Promise<RewardRequest>;
+  /** Parent only. Children can never change targets (TARGET_LOCKED / FORBIDDEN). */
+  decideRewardRequest(input: DecideRewardRequestInput, actorId: ID): Promise<RewardRequest>;
+  listRedemptions(filter?: { status?: Redemption["status"][]; memberId?: ID }): Promise<Redemption[]>;
+  /** Throws INSUFFICIENT_POINTS / INVALID_STATE (duplicate open redemption). */
+  requestRedemption(rewardId: ID, actorId: ID): Promise<Redemption>;
+  /** Points are spent exactly once, on approve. */
+  decideRedemption(input: DecideRedemptionInput, actorId: ID): Promise<Redemption>;
+  cancelRedemption(redemptionId: ID, actorId: ID): Promise<Redemption>;
 
-  requestExtraChore(actorMemberId: string, input: RequestExtraChoreInput): Promise<ExtraChoreRequest>;
-  decideExtraChore(actorMemberId: string, input: DecideExtraChoreInput): Promise<ExtraChoreRequest>;
-  listExtraChoreRequests(householdId: string): Promise<ExtraChoreRequest[]>;
-
-  listLedger(householdId: string, filter?: LedgerFilter): Promise<LedgerEvent[]>;
-  getBalance(householdId: string, memberId: string): Promise<number>;
-  adjustPoints(actorMemberId: string, input: AdjustPointsInput): Promise<LedgerEvent>;
-
-  summarizeFairness(householdId: string, weekStart: string): Promise<FairnessSummary>;
-
-  createBonusChallenge(actorMemberId: string, input: CreateBonusChallengeInput): Promise<BonusChallenge>;
-  submitBonusChallenge(actorMemberId: string, challengeId: string): Promise<BonusChallenge>;
-  decideBonusChallenge(actorMemberId: string, input: DecideBonusChallengeInput): Promise<BonusChallenge>;
-
-  /** Stores bytes in the private evidence bucket and returns the object path, never a public URL. */
-  uploadEvidence(actorMemberId: string, input: UploadEvidenceInput): Promise<{ path: string }>;
+  /* extra chores */
+  listExtraRequests(filter?: { status?: ExtraChoreRequest["status"][]; memberId?: ID }): Promise<ExtraChoreRequest[]>;
+  /** Throws RULE_DISABLED if the household turned extra requests off. */
+  requestExtraChore(
+    input: { message: string; preferredChoreId?: ID | null },
+    actorId: ID,
+  ): Promise<ExtraChoreRequest>;
+  decideExtraChore(input: DecideExtraChoreInput, actorId: ID): Promise<ExtraChoreRequest>;
 }

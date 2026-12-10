@@ -1,33 +1,46 @@
-# Homelytics conventions
+# Homelytics — shared conventions
 
-Stack: Next.js (App Router), TypeScript, Tailwind (UI workstreams), and `@supabase/supabase-js`. Application code lives in `src/`.
+Landed on `main` first so all three workstreams build on one contract
+(AGENTS.md sections 2.0 and 4).
 
-Product name: Homelytics. Logo file: `public/brand/homelytics-logo.jpg`.
+## Stack
+Next.js 16 (App Router) · TypeScript · Tailwind v4 · `@supabase/supabase-js`.
+Run: `npm install && npm run dev` (see README).
 
-## Ownership
+## Shared contracts (change only via small PR to `main`)
+| Path | What | Owner |
+|------|------|-------|
+| `src/lib/contracts/types.ts` | Domain types + the single `LedgerEvent` audit/activity stream | Claude drafted; **Cursor owns canonical schema** and aligns this to migrations |
+| `src/lib/contracts/errors.ts` | `HomelyticsError` + error codes | shared |
+| `src/lib/contracts/eligibility.ts` | The one eligibility rule | shared (Cursor's engine must match) |
+| `src/lib/data/repository.ts` | `HomelyticsRepository` interface the UI calls | shared |
+| `src/lib/data/provider.tsx` | `RepositoryProvider` / `useRepository()` | shared |
+| `src/lib/supabase/client.ts` | Browser client (anon key only) | shared |
+| `src/app/globals.css` | Design tokens (colours, radii, fonts) | Claude |
 
-- `supabase/migrations/*`, `src/lib/domain/*`, `src/lib/data/supabase/*` — Cursor on `work/cursor` (allocation, ledger, rewards, extra chores, schema, RLS).
-- `src/lib/contracts/types.ts` — shared domain types. Cursor owns the canonical shape. Change it through a PR to `main`. Do not fork it on a workstream branch.
-- `src/lib/data/repository.ts` — shared `HomelyticsRepository` interface. Claude's labelled demo repository and Cursor's Supabase repository both implement it.
-- `src/lib/supabase/client.ts` — browser client. Anon key only.
-- `src/lib/supabase/service.ts` — server-only service role client.
-- Family setup, chore planner, completion, rewards, and points screens — Claude on `work/claude`.
-- `/garden`, `/companion`, `/challenges`, `/timeline`, `/parent/settings/rules` — Codex on `work/codex`. Codex does not add a second history table. The timeline reads `listLedger`.
+## Path ownership
+- **Claude (`work/claude`)**: `src/app/page.tsx`, `src/app/(parent)/**`, `src/app/(child)/**`,
+  `src/components/ui/**`, `src/components/app/**`, `src/lib/data/demo/**`, `src/lib/session/**`.
+- **Cursor (`work/cursor`)**: `supabase/migrations/**`, `src/lib/domain/**` (allocation, ledger,
+  rewards, extra-chore rules), `src/lib/data/supabase/**` (Supabase `HomelyticsRepository`), tests.
+- **Codex (`work/codex`)**: `src/app/(codex)/**` or the routes below, `src/components/garden|companion|challenges|timeline|rules/**`.
 
-## Environment
+## Reserved routes
+Codex: `/garden`, `/companion`, `/challenges`, `/timeline`, `/parent/settings/rules`
+(the rules page renders inside Claude's `/parent/settings` shell).
+Claude: `/`, `/onboarding`, `/parent/**` (except above), `/child/**`.
 
-Names only. Never commit values.
-
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (server only)
-
-`next.config.mjs` copies `SUPABASE_URL` and `SUPABASE_ANON_KEY` to `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. The service role key is not copied.
-
-## Ledger
-
-The ledger is append-only. Balances are the sum of `points_delta`. Withhold and deduct require a reason. A completion can be awarded once. Redemptions move `requested → approved → fulfilled`, or `rejected` / `cancelled`. Points leave once, at approval. A child cannot change a parent-set reward target. A chore is never assigned to someone it marks ineligible.
+## Rules every implementation follows
+- The ledger is append-only; balances are derived from it (`sum(pointsDelta)`).
+- One award per completion (idempotency key `award:<completionId>`).
+- Withhold, deduct, adjust and reject decisions require a reason.
+- Redemption: requested → approved → fulfilled (or rejected/cancelled). Points are spent once, on approve.
+- Children cannot change reward targets, rules, decisions or the ledger.
+- Never assign a chore marked ineligible for a member.
+- Timeline = `listLedger()`. No second history system.
+- Privileged operations run server-side. Never import `SUPABASE_SERVICE_ROLE_KEY` in client code.
 
 ## Demo mode
-
-The migration seeds one Homelytics household with `demo_mode = true`. Profile switching against that household is demo mode, not production auth. `members.auth_user_id` is nullable so real auth can bind later. Anon can read the demo household and cannot write. Mutations go through the server repository, which checks the acting member's role even though the service role bypasses RLS.
+The `DemoRepository` is in-memory + `localStorage` and the profile switcher is a
+demo-only stand-in for auth. Every demo screen shows a DEMO banner. Real
+permissions must be enforced server/database-side (RLS) before production.
