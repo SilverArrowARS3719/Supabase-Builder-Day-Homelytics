@@ -120,4 +120,4 @@ Overdue policy is stored (`leave`, `rollover`, `reassign`) and not applied by a 
 
 Implementation commit: `7463ae6df810ca9b468870795e53fe6ee86a62f4`.
 
-Draft pull request into `main` from `work/cursor`.
+Draft pull request: https://github.com/SilverArrowARS3719/Supabase-Builder-Day-Homelytics/pull/1
