@@ -11,7 +11,7 @@ export function Card({ className = "", ...rest }: HTMLAttributes<HTMLDivElement>
   const hasBorderColor = /(^|\s)border-(?!0\b)[a-z]/.test(className);
   return (
     <div
-      className={cn("rounded-card border p-4 shadow-card sm:p-5", !hasBg && "bg-surface", !hasBorderColor && "border-line", className)}
+      className={cn("rounded-card border p-5 shadow-card sm:p-6", !hasBg && "bg-surface", !hasBorderColor && "border-line", className)}
       {...rest}
     />
   );
@@ -29,10 +29,10 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-3 flex items-start justify-between gap-3", className)}>
+    <div className={cn("mb-4 flex items-start justify-between gap-3", className)}>
       <div className="min-w-0">
         <h2 className="text-lg font-bold text-forest-900">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-sm text-ink-muted">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-sm leading-relaxed text-ink-muted">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -49,10 +49,10 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         <h1 className="text-2xl font-extrabold text-forest-900 sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-2xl text-ink-soft">{subtitle}</p>}
+        {subtitle && <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">{subtitle}</p>}
       </div>
       {action}
     </header>

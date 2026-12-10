@@ -25,30 +25,46 @@ async function check(label, fn) {
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text()); });
   const toast = (re) => page.getByRole("status").filter({ hasText: re }).first().waitFor();
-  const reset = async () => { await page.goto(BASE + "/"); await page.evaluate(() => localStorage.clear()); await page.goto(BASE + "/"); await page.getByText("Who's using Homelytics?").waitFor(); };
-  const as = async (name) => { await page.evaluate(() => localStorage.removeItem("homelytics.session.memberId")); await page.goto(BASE + "/"); await page.getByRole("button", { name: new RegExp(`^.*${name}`) }).first().click(); await page.waitForURL(/\/(parent|child)$/); };
+  // Hero -> "explore a sample family" gives a demo account + the seeded family.
+  const reset = async () => { await page.goto(BASE + "/"); await page.evaluate(() => localStorage.clear()); await page.goto(BASE + "/"); await page.getByRole("button", { name: /explore a sample family/ }).click(); await page.getByText("Who's using Homelytics?").waitFor(); };
+  const as = async (name) => { await page.evaluate(() => localStorage.removeItem("homelytics.session.memberId")); await page.goto(BASE + "/profiles"); await page.getByRole("button", { name: new RegExp(`^.*${name}`) }).first().click(); await page.waitForURL(/\/(parent|child)$/); };
   const shot = async (n) => { await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/${n}.png`, fullPage: true }); };
 
-  /* ---------------- 1. Family onboarding ---------------- */
-  await reset();
-  await check("onboarding: picker links to family setup", async () => { await page.getByRole("link", { name: "Set up my own family" }).click(); await page.getByRole("heading", { name: /Welcome home/ }).waitFor(); });
-  await check("onboarding: stepper shows 3 steps, step 1 current", async () => { const cur = page.locator('[aria-current="step"]'); if ((await cur.count()) !== 1) throw new Error("no current step"); });
-  await check("onboarding: empty family name is rejected kindly", async () => { await page.getByText("Start fresh").click(); await page.getByRole("button", { name: "Continue" }).click(); await page.getByText(/Give your family a name/).waitFor(); });
-  await check("onboarding: start fresh with a family name", async () => { await page.getByLabel("Family name").fill("The Tan Family"); await page.getByRole("button", { name: "Continue" }).click(); await page.getByRole("heading", { name: "Who's at home?" }).waitFor(); });
-  await check("onboarding: can't continue without a grown-up", async () => { if (!(await page.getByRole("button", { name: "Add a grown-up to continue" }).isDisabled())) throw new Error("not disabled"); });
-  await check("onboarding: add a grown-up", async () => { await page.getByRole("button", { name: "+ Add a grown-up" }).click(); await page.getByRole("dialog").getByLabel("Name").fill("Mei"); await page.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click(); await toast(/Mei added/); });
+  /* ---------------- 0. Hero + sign up / log in ---------------- */
+  await page.goto(BASE + "/"); await page.evaluate(() => localStorage.clear()); await page.goto(BASE + "/");
+  await check("hero: first screen explains the app", async () => { await page.getByRole("heading", { name: /Share the work/ }).waitFor(); await page.getByText("Fair by effort").waitFor(); await page.getByText("How it works").waitFor(); });
+  await check("hero: signed-out users can't skip to the app", async () => { await page.goto(BASE + "/parent"); await page.waitForURL((u) => /\/(profiles)?$/.test(new URL(u).pathname)); await page.waitForURL(BASE + "/"); });
+  await check("auth: sign-up validates fields", async () => { await page.getByRole("link", { name: /Get started/ }).click(); await page.getByRole("heading", { name: /Create your family account/ }).waitFor(); await page.getByRole("button", { name: "Create account" }).click(); await page.getByText("What should we call you?").waitFor(); await page.getByLabel("Your first name").fill("Mei"); await page.getByLabel("Email").fill("not-an-email"); await page.getByRole("button", { name: "Create account" }).click(); await page.getByText("Enter a valid email address.").waitFor(); await page.getByLabel("Email").fill("mei@example.com"); await page.getByLabel("Password").fill("short"); await page.getByRole("button", { name: "Create account" }).click(); await page.getByText(/at least 8 characters/).waitFor(); });
+  await check("auth: show/hide password", async () => { await page.getByRole("button", { name: "Show" }).click(); if ((await page.getByLabel("Password").getAttribute("type")) !== "text") throw new Error("not shown"); await page.getByRole("button", { name: "Hide" }).click(); });
+  await check("auth: sign up -> onboarding", async () => { await page.getByLabel("Password").fill("supersecret1"); await page.getByRole("button", { name: "Create account" }).click(); await page.getByRole("heading", { name: /Welcome, Mei/ }).waitFor(); });
+
+  /* ---------------- 1. Family onboarding + personalisation ---------------- */
+  await check("onboarding: stepper shows 4 steps, first is current", async () => { if ((await page.locator('[aria-current="step"]').count()) !== 1) throw new Error("no current step"); if ((await page.locator('ol[aria-label="Setup progress"] > li').count()) !== 4) throw new Error("not 4 steps"); });
+  await check("onboarding: empty family name rejected kindly", async () => { await page.getByLabel(/What's your family called/).fill(""); await page.getByRole("button", { name: "Continue" }).click(); await page.getByText(/Give your family a name/).waitFor(); });
+  await check("onboarding: name family; sign-up person is first grown-up", async () => { await page.getByLabel(/What's your family called/).fill("The Tan Family"); await page.getByRole("button", { name: "Continue" }).click(); await page.getByRole("heading", { name: "Who's at home?" }).waitFor(); await page.getByRole("button", { name: "Edit Mei" }).waitFor(); });
+  await check("onboarding: add another grown-up", async () => { await page.getByRole("button", { name: "+ Add a grown-up" }).click(); await page.getByRole("dialog").getByLabel("Name").fill("Jun"); await page.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click(); await toast(/Jun added/); });
   await check("onboarding: child age is required", async () => { await page.getByRole("button", { name: "+ Add a child" }).click(); await page.getByRole("dialog").getByLabel("Name").fill("Zoe"); await page.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click(); await page.getByRole("dialog").getByText(/Enter the child's age/).waitFor(); });
   await check("onboarding: add a child with age", async () => { await page.getByRole("dialog").getByLabel("Age").fill("7"); await page.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click(); await toast(/Zoe added/); });
   await check("onboarding: edit the child (age 7 -> 8)", async () => { await page.getByRole("button", { name: "Edit Zoe" }).click(); await page.getByRole("dialog").getByLabel("Age").fill("8"); await page.getByRole("dialog").getByRole("button", { name: "Save" }).click(); await toast(/Zoe updated/); await page.getByText("Age 8").first().waitFor(); });
   await shot("c01-onboarding-members");
-  await check("onboarding: finish -> picker shows the new family", async () => { await page.getByRole("button", { name: "Continue" }).click(); await page.getByRole("heading", { name: /all set, The Tan Family/ }).waitFor(); await page.getByRole("button", { name: /Choose your profile/ }).click(); await page.getByText("The Tan Family. Pick your profile").waitFor(); await page.getByRole("button", { name: /Zoe/ }).waitFor(); });
+  await check("personalise: choices are selectable", async () => { await page.getByRole("button", { name: "Continue", exact: true }).click(); await page.getByRole("heading", { name: "Make it yours" }).waitFor(); await page.getByRole("radio", { name: /Saving for big goals/ }).click(); if ((await page.getByRole("radio", { name: /Saving for big goals/ }).getAttribute("aria-checked")) !== "true") throw new Error("not selected"); await page.getByRole("switch", { name: /Ask for extra chores/ }).click(); });
+  await check("personalise: saving applies rules + plans the first week", async () => { await page.getByRole("button", { name: "Save & continue" }).click(); await toast(/first week is planned/); await page.getByRole("heading", { name: /all set, The Tan Family/ }).waitFor(); });
+  await check("onboarding: finish -> profiles shows the new family", async () => { await page.getByRole("button", { name: /Choose who/ }).click(); await page.getByText("The Tan Family. Pick your profile").waitFor(); await page.getByRole("button", { name: /Zoe/ }).waitFor(); await page.getByRole("button", { name: /Jun/ }).waitFor(); });
+  await check("personalise: 'extra chores off' is enforced for the child", async () => { await page.getByRole("button", { name: /Zoe/ }).click(); await page.waitForURL(/\/child$/); await page.goto(BASE + "/child/extra"); await page.getByText(/paused in your household rules/).waitFor(); await page.goto(BASE + "/profiles"); });
+  await check("personalise: 'big goals' raised reward prices", async () => { const st = await page.evaluate(() => JSON.parse(localStorage.getItem("homelytics.demo.v1"))); const movie = st.rewards.find((r) => r.id === "rw_movie"); if (movie.pointsCost !== 150) throw new Error("movie cost " + movie.pointsCost); });
+  await check("auth: log out, wrong password rejected, log in again", async () => {
+    await page.evaluate(() => localStorage.removeItem("homelytics.session.memberId")); await page.goto(BASE + "/profiles"); await page.getByRole("button", { name: "Log out" }).click(); await page.getByRole("heading", { name: /Share the work/ }).waitFor();
+    await page.goto(BASE + "/auth?mode=login"); await page.getByLabel("Email").fill("mei@example.com"); await page.getByLabel("Password").fill("wrongpassword"); await page.getByRole("button", { name: "Log in", exact: true }).click(); await page.getByText(/password doesn't match/).waitFor();
+    await page.getByLabel("Password").fill("supersecret1"); await page.getByRole("button", { name: "Log in", exact: true }).click(); await page.getByText("The Tan Family. Pick your profile").waitFor();
+  });
+  await check("data kept after log out/in (family persists)", async () => { await page.getByRole("button", { name: /Zoe/ }).waitFor(); });
 
   /* ---------------- 4. Role-appropriate navigation ---------------- */
   await check("nav: child sees child nav only", async () => {
     await page.getByRole("button", { name: /Zoe/ }).click(); await page.waitForURL(/\/child$/);
     const nav = page.getByRole("navigation", { name: "Main" });
-    for (const l of ["My day", "Rewards", "Extra chores", "My points", "Me"]) await nav.getByRole("link", { name: l, exact: true }).waitFor();
-    for (const l of ["Planner", "Review", "Family", "Settings"]) if (await nav.getByRole("link", { name: l, exact: true }).count()) throw new Error(`child sees ${l}`);
+    for (const l of ["My day", "Activity", "Rewards", "My points", "Extra chores", "Garden", "Companion", "Challenges", "Me"]) await nav.getByRole("link", { name: l, exact: true }).waitFor();
+    for (const l of ["Planner", "Review", "Members", "Household", "Rules"]) if (await nav.getByRole("link", { name: l, exact: true }).count()) throw new Error(`child sees ${l}`);
   });
   await check("nav: child is redirected away from parent pages", async () => { await page.goto(BASE + "/parent/planner"); await page.waitForURL(/\/child$/); });
   /* ---------------- 3. Child profile editing ---------------- */
@@ -61,7 +77,7 @@ async function check(label, fn) {
   await check("profile: child can't edit name/age (no fields shown)", async () => { if (await page.getByLabel("Name").count()) throw new Error("name field visible"); await page.getByText(/set by a grown-up/).waitFor(); });
   await check("nav: parent sees parent nav and is redirected from child pages", async () => {
     await as("Mei"); const nav = page.getByRole("navigation", { name: "Main" });
-    for (const l of ["Home", "Planner", "Chores", "Review", "Rewards", "Family", "Settings"]) await nav.getByRole("link", { name: l, exact: true }).waitFor();
+    for (const l of ["Today", "Activity", "Planner", "Review", "Chore list", "Rewards", "Extra chores", "Points", "Challenges", "Members", "Garden", "Household", "Rules"]) await nav.getByRole("link", { name: l, exact: true }).waitFor();
     await page.goto(BASE + "/child/rewards"); await page.waitForURL(/\/parent$/);
   });
   await check("nav: sidebar profile card opens own profile", async () => { await page.getByRole("link", { name: /Your profile, Mei/ }).click(); await page.waitForURL(/\/parent\/family\//); await page.getByRole("heading", { name: /Mei/ }).waitFor(); });
@@ -177,11 +193,44 @@ async function check(label, fn) {
   await check("skeleton: server HTML of a signed-in page is a skeleton, not a spinner", async () => { const html = await (await fetch(BASE + "/parent")).text(); if (!html.includes('aria-label="Loading"') || !html.includes("animate-shimmer")) throw new Error("no skeleton in SSR html"); });
   await check("a11y: skip link is the first tab stop", async () => { await page.goto(BASE + "/parent"); await page.getByRole("heading", { level: 1 }).waitFor(); await page.keyboard.press("Tab"); const t = await page.evaluate(() => document.activeElement && document.activeElement.textContent); if (!/Skip to content/.test(t || "")) throw new Error("first tab stop: " + t); });
 
-  const axeTargets = { Maya: ["/parent", "/parent/planner", "/parent/chores", "/parent/chores/new", "/parent/review", "/parent/rewards", "/parent/requests", "/parent/points", "/parent/family", "/parent/settings"], Noor: ["/child", "/child/rewards", "/child/extra", "/child/points", "/child/profile"] };
+  /* ---------------- Tabs: every section + sub-tab, phone width ---------------- */
+  {
+    const m = await browser.newContext({ viewport: { width: 440, height: 956 }, isMobile: true, hasTouch: true });
+    const mp = await m.newPage(); mp.setDefaultTimeout(8000);
+    mp.on("pageerror", (e) => errors.push("pageerror(mobile): " + e.message));
+    await mp.goto(BASE + "/"); await mp.getByRole("button", { name: /explore a sample family/ }).click(); await mp.getByText("Who's using Homelytics?").waitFor();
+    const seen = new Set(); const links = new Set();
+    for (const who of ["Maya", "Noor"]) {
+      await mp.evaluate(() => localStorage.removeItem("homelytics.session.memberId")); await mp.goto(BASE + "/profiles");
+      await mp.getByRole("button", { name: new RegExp(who) }).first().click(); await mp.waitForURL(/\/(parent|child)$/);
+      const tabs = await mp.locator('nav[aria-label="Main"]:visible a').evaluateAll((as) => as.map((a) => a.textContent.trim()));
+      for (const tab of tabs) {
+        await check(`tabs(${who}): bottom tab "${tab}" opens a page`, async () => {
+          await mp.locator('nav[aria-label="Main"]:visible a', { hasText: tab }).click(); await mp.waitForTimeout(250); await mp.locator("h1").first().waitFor();
+          const subs = await mp.locator('nav.section-tabs a').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+          for (const href of subs.length ? subs : [new URL(mp.url()).pathname]) {
+            if (subs.length) { await mp.locator(`nav.section-tabs a[href="${href}"]`).click(); await mp.waitForURL((u) => new URL(u).pathname === href); }
+            await mp.locator("h1").first().waitFor();
+            const over = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+            if (over > 1) throw new Error(`${href} overflows sideways by ${over}px`);
+            if ((await mp.locator('[aria-current="page"]').count()) < 1) throw new Error(`${href}: no active tab`);
+            seen.add(`${who}:${href}`);
+            (await mp.locator("main a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).forEach((h) => links.add(h));
+          }
+        });
+      }
+    }
+    await check(`tabs: ${seen.size} screens reached through sections (parent 13, child 9)`, async () => { if (seen.size < 22) throw new Error([...seen].join(", ")); });
+    await check(`links: all ${links.size} in-app links resolve (no 404)`, async () => { const bad = []; for (const h of links) { const r = await fetch(BASE + h.split("#")[0]); if (r.status >= 400) bad.push(`${h} -> ${r.status}`); } if (bad.length) throw new Error(bad.join(", ")); });
+    await m.close();
+  }
+
+  const axeTargets = { Maya: ["/profiles", "/timeline", "/challenges", "/garden", "/parent/settings/rules", "/parent", "/parent/planner", "/parent/chores", "/parent/chores/new", "/parent/review", "/parent/rewards", "/parent/requests", "/parent/points", "/parent/family", "/parent/settings"], Noor: ["/companion", "/child", "/child/rewards", "/child/extra", "/child/points", "/child/profile"] };
   if (AxeBuilder) {
     const all = [];
+    await page.goto(BASE + "/"); await page.evaluate(() => localStorage.clear());
+    for (const p of ["/", "/auth", "/auth?mode=login"]) { await page.goto(BASE + p); await page.waitForTimeout(600); const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze(); all.push([p, r.violations]); }
     await reset();
-    for (const p of ["/", "/onboarding"]) { await page.goto(BASE + p); await page.waitForTimeout(600); const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze(); all.push([p, r.violations]); }
     for (const [who, paths] of Object.entries(axeTargets)) { await as(who); for (const p of paths) { await page.goto(BASE + p); await page.waitForTimeout(700); const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze(); all.push([p, r.violations]); } }
     const serious = all.flatMap(([p, v]) => v.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${p}: [${x.impact}] ${x.id} (${x.nodes.length}) ${x.nodes[0]?.target?.join(" ")}`));
     const minor = all.flatMap(([p, v]) => v.filter((x) => x.impact !== "serious" && x.impact !== "critical").map((x) => `${p}: [${x.impact}] ${x.id}`));

@@ -147,3 +147,13 @@ Draft pull request: https://github.com/SilverArrowARS3719/Supabase-Builder-Day-H
 
 ## Integration note: Cursor backend on `main`
 Cursor's branch was built before the shared contract existed, so its Supabase repository uses its own types. To merge without breaking the app, it lives intact under `src/lib/backend/` (its own `contracts/types.ts`, `data/repository.ts`, `data/supabase/*`, `domain/*`, `supabase/{client,service}.ts`) and compiles and tests on its own (`npm test`: 26 vitest tests). The running app still uses the shared contract in `src/lib/contracts` with the demo repository. **Next step to go live:** write an adapter from `src/lib/backend/data/supabase` to the shared `HomelyticsRepository` and swap it in `createRepository()` (`src/components/app/providers.tsx`). Migration: `supabase/migrations/20261210120000_homelytics_core.sql`.
+
+
+---
+
+## App flow + navigation (latest, on `main`)
+- **First run:** `/` hero → `/auth` (sign up / log in) → `/onboarding` (family name → who's home → personalise → all set) → `/profiles` (who's using it) → role home. "Explore a sample family" on the hero skips straight to the demo family.
+- **Accounts** (`src/lib/session/auth.tsx`): real Supabase Auth when `SUPABASE_URL` / `SUPABASE_ANON_KEY` are set; otherwise an on-device demo account (password SHA-256 hashed), labelled as demo. Family data still uses the demo repository either way.
+- **Personalisation** configures real settings: review style (rules + quick chores auto-award), reward style (scales catalogue prices), what kids can do (rule toggles), optional auto-planned first week.
+- **Navigation** (`src/components/app/nav.ts`): every screen from all three workstreams grouped into sections with sub-tabs. Parent: Home (Today, Activity) · Chores (Planner, Review, Chore list) · Rewards (Rewards, Extra chores, Points, Challenges) · Family (Members, Garden) · Settings (Household, Rules). Child: Today (My day, Activity) · Rewards (Rewards, My points, Extra chores) · Play (Garden, Companion, Challenges) · Me.
+- **Tests** (all passing): `tests/e2e-full-checklist.js` 77 checks incl. hero/auth/onboarding/personalisation, a crawler that opens all 22 screens via the tabs at phone width (no sideways overflow), all in-app links resolve, axe WCAG 2.1 AA on 24 pages (0 issues); `tests/e2e-demo-slice.js`; `tests/demo-rules.test.ts` (47); `tests/profile-chore-rules.test.ts` (34); `npm test` (26).

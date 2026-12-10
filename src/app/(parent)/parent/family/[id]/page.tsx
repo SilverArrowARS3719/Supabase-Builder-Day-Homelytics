@@ -39,7 +39,7 @@ export default function MemberProfilePage() {
           <p className="mb-2"><Link href="/parent/family" className="text-sm font-semibold text-forest-700 underline underline-offset-4">← Family</Link></p>
           <PageHeader title={<span className="flex items-center gap-3"><Avatar member={member} size="lg" />{member.name}</span>} subtitle={member.role === "parent" ? "Parent · household administrator" : `Child · age ${member.age}`} action={<Button variant="secondary" onClick={() => setEditing(true)}>Edit profile</Button>} />
           {member.role === "child" ? (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               <Card><CardHeader title="Points balance" /><PointsChip points={balance} className="text-lg" /></Card>
               <Card>
                 <CardHeader title="Coming up" />

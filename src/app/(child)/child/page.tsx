@@ -40,7 +40,7 @@ export default function ChildHome() {
         return (
           <>
             <PageHeader title={<span className="flex items-center gap-3"><Avatar member={me} size="lg" />Hi, {me.name}!</span>} subtitle={CHEERS[new Date().getDate() % CHEERS.length]} />
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               <Card className="relative overflow-hidden border-gold-500/30 bg-gradient-to-br from-indigo-600 via-indigo-700 to-indigo-800">
                 <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-celadon-500/15 blur-2xl" />
                 <p className="relative text-sm font-semibold text-ink-soft">Your points</p>

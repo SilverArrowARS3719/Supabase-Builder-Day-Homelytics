@@ -22,7 +22,7 @@ export default function SettingsPage() {
       <PageHeader title="Settings" subtitle="Household details and the rules your family follows." />
       <QueryBoundary query={q}>
         {({ household, rules }) => (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             <Card>
               <CardHeader title="Household" />
               <div className="flex items-end gap-2">

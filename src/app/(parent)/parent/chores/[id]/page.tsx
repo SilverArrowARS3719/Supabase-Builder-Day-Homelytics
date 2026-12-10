@@ -56,7 +56,7 @@ export default function ChoreDetailPage() {
               subtitle={chore.description}
               action={<div className="flex gap-2"><Button variant="secondary" onClick={() => setEditing(true)}>Edit</Button><Button variant="danger" onClick={() => setArchive(true)}>Delete</Button></div>}
             />
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               <Card>
                 <CardHeader title="Details" />
                 <div className="flex flex-wrap gap-1.5">

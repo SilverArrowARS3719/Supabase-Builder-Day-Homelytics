@@ -26,7 +26,7 @@ export default function ReviewPage() {
               <section aria-labelledby="waiting">
                 <CardHeader title={<span id="waiting">Waiting for review ({waiting.length})</span>} />
                 {waiting.length === 0 ? <EmptyState icon="🎉" title="All caught up" description="Nothing is waiting for your review." /> : (
-                  <ul className="grid gap-3 sm:grid-cols-2">
+                  <ul className="grid gap-4 sm:grid-cols-2">
                     {waiting.map((c) => (
                       <li key={c.id}>
                         <Link href={`/parent/review/${c.id}`}>
@@ -47,7 +47,7 @@ export default function ReviewPage() {
               {openAppeals.length > 0 && (
                 <section aria-labelledby="appeals">
                   <CardHeader title={<span id="appeals">Second-look requests ({openAppeals.length})</span>} subtitle="A child has asked you to take another look. Answer kindly and specifically." />
-                  <ul className="grid gap-3 sm:grid-cols-2">
+                  <ul className="grid gap-4 sm:grid-cols-2">
                     {openAppeals.map((a) => {
                       const c = completions.find((x) => x.id === a.completionId)!;
                       return (

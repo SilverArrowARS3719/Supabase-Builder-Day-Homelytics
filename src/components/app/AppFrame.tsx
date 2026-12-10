@@ -18,7 +18,7 @@ export function AppFrame({ role, children }: { role?: Role; children: ReactNode 
   const me = useCurrentMember();
 
   useEffect(() => {
-    if (me.status === "signed-out") router.replace("/");
+    if (me.status === "signed-out") router.replace("/profiles");
     if (me.status === "ready" && role && me.member.role !== role) {
       router.replace(me.member.role === "parent" ? "/parent" : "/child");
     }

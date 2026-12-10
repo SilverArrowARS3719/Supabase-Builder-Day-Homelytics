@@ -58,7 +58,7 @@ function Garden({
   const helped = rows.filter((row) => (row.work?.completedCount ?? 0) > 0).length;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.4fr_0.8fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
       <Card className="relative min-h-[340px] overflow-hidden border-celadon-600/30 bg-gradient-to-b from-indigo-700 via-indigo-900 to-[#101c14] p-0">
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-5 sm:p-6">
           <div>

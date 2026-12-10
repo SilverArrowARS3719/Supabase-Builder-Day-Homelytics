@@ -13,13 +13,14 @@ const step = (ok, label) => { console.log(ok ? "ok  " : "FAIL", label); if (!ok)
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text()); });
 
-  const pick = async (name) => { await page.goto(BASE + "/"); await page.getByRole("button", { name: new RegExp(name) }).click(); };
+  const pick = async (name) => { await page.goto(BASE + "/profiles"); await page.getByRole("button", { name: new RegExp(name) }).click(); };
   const switchTo = async (name) => { await page.evaluate(() => localStorage.removeItem("homelytics.session.memberId")); await pick(name); };
 
-  // --- profile picker + demo label
+  // --- hero -> sample family -> profile picker + demo label
   await page.goto(BASE + "/");
+  await page.getByRole("button", { name: /explore a sample family/ }).click();
   await page.getByText("Who's using Homelytics?").waitFor();
-  step(await page.getByText(/DEMO MODE/).first().isVisible(), "demo banner visible on picker");
+  step(await page.getByText(/Demo mode/).first().isVisible(), "demo banner visible on picker");
   await page.screenshot({ path: `${SHOTS}/01-picker.png` });
 
   // --- parent home
@@ -153,6 +154,7 @@ const step = (ok, label) => { console.log(ok ? "ok  " : "FAIL", label); if (!ok)
   const mp = await m.newPage();
   const _mshot = mp.screenshot.bind(mp); mp.screenshot = async (o) => { await mp.waitForTimeout(700); return _mshot(o); };
   await mp.goto(BASE + "/");
+  await mp.getByRole("button", { name: /explore a sample family/ }).click();
   await mp.getByRole("button", { name: /Maya/ }).click();
   await mp.getByRole("heading", { name: /Maya/ }).waitFor();
   await mp.screenshot({ path: `${SHOTS}/m1-parent-home.png`, fullPage: true });
@@ -162,7 +164,7 @@ const step = (ok, label) => { console.log(ok ? "ok  " : "FAIL", label); if (!ok)
   const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   step(!overflow, "no horizontal overflow on mobile planner");
   await mp.evaluate(() => localStorage.removeItem("homelytics.session.memberId"));
-  await mp.goto(BASE + "/");
+  await mp.goto(BASE + "/profiles");
   await mp.getByRole("button", { name: /Noor/ }).click();
   await mp.getByRole("heading", { name: /Hi, Noor/ }).waitFor();
   await mp.screenshot({ path: `${SHOTS}/m3-child-home.png`, fullPage: true });

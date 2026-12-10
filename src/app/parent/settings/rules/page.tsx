@@ -35,7 +35,7 @@ export default function HouseholdRulesPage() {
       />
       <QueryBoundary query={q}>
         {(rules) => (
-          <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <div className="space-y-4">
               <Card>
                 <h2 className="text-lg font-extrabold text-heading">How our home works</h2>
@@ -86,7 +86,7 @@ export default function HouseholdRulesPage() {
                         className={`rounded-card border p-3 text-left transition ${on ? "border-gold-500 bg-gold-soft" : "border-line bg-raised hover:border-celadon-600"}`}
                       >
                         <span className="text-sm font-bold text-heading">{option.title}</span>
-                        <p className="mt-1 text-xs leading-5 text-ink-muted">{option.description}</p>
+                        <p className="mt-1 text-xs leading-5 text-ink-soft">{option.description}</p>
                       </button>
                     );
                   })}

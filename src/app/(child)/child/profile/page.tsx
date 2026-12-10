@@ -25,7 +25,7 @@ export default function ChildProfilePage() {
       <PageHeader title="Me" subtitle="Make your profile yours." />
       <QueryBoundary query={q}>
         {({ balance, chores, rules }) => (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             <Card className="md:col-span-2">
               <div className="flex flex-wrap items-center gap-4">
                 <Avatar member={{ name: me.name, avatar, color }} size="xl" />

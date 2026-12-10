@@ -46,7 +46,7 @@ export default function ParentHome() {
   return (
     <>
       <PageHeader title={`${greeting()}, ${me.name}`} subtitle={`${formatDay(today, { long: true })}. Here's what needs you today.`} action={<div className="flex gap-2"><LinkButton href="/parent/planner" variant="accent">Plan the week</LinkButton><LinkButton href="/parent/chores/new" variant="secondary">+ Chore</LinkButton></div>} />
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat href="/parent/review" icon="✅" n={counts.review} label="To review" />
         <Stat href="/parent/rewards" icon="🎁" n={counts.rewards} label="Reward requests" />
         <Stat href="/parent/requests" icon="🙋" n={counts.requests} label="Extra chore asks" />
@@ -56,7 +56,7 @@ export default function ParentHome() {
         {({ members, chores, todays, balances, household }) => {
           const kids = members.filter((m) => m.role === "child").sort((a, b) => a.name.localeCompare(b.name));
           return (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-5 lg:grid-cols-2">
               <Card>
                 <CardHeader title="Today" subtitle={household.name} action={<Link href="/parent/planner" className="text-sm font-semibold text-forest-700 underline underline-offset-4">Planner</Link>} />
                 {todays.length === 0 ? <EmptyState icon="☀️" title="Nothing planned today" description="Use the planner to place chores for the week." /> : (

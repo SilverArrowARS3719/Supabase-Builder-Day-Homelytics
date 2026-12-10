@@ -3,92 +3,99 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import type { Member } from "@/lib/contracts/types";
-import { useQuery } from "@/lib/data/hooks";
-import { useSession } from "@/lib/session/session";
-import { Avatar, Badge, EmptyState, LinkButton } from "@/components/ui";
-import { DemoBanner } from "@/components/app/DemoBanner";
-import { Logo } from "@/components/app/Logo";
-import { QueryBoundary } from "@/components/app/QueryBoundary";
+import { useRepository } from "@/lib/data/provider";
+import { isDemoRepository } from "@/lib/data/demo/demo-repository";
+import { useAuth } from "@/lib/session/auth";
+import { LinkButton } from "@/components/ui";
 import { InstallHint } from "@/components/app/InstallHint";
+import { Logo } from "@/components/app/Logo";
 
-function ProfileCard({ member, onPick }: { member: Member; onPick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onPick}
-      className="group flex min-h-24 flex-col items-center gap-2 rounded-card border border-line bg-raised p-4 text-center shadow-card lift"
-    >
-      <Avatar member={member} size="lg" />
-      <span className="text-lg font-bold text-forest-900">{member.name}</span>
-      <Badge tone={member.role === "parent" ? "brand" : "sun"}>{member.role === "parent" ? "Parent" : `Child · age ${member.age}`}</Badge>
-    </button>
-  );
-}
+const VALUES = [
+  { icon: "⚖️", title: "Fair by effort", text: "Chores are shared by how much work they take, not just how many. Everyone pulls their weight." },
+  { icon: "✅", title: "Clear “done well”", text: "Every chore has a simple checklist, so kids know exactly what good looks like." },
+  { icon: "🎯", title: "Rewards that motivate", text: "Points add up to goals your kids choose and you approve. No shaming, ever." },
+];
 
-/** Profile picker = demo-mode family session (not real authentication). */
-export default function ProfilePicker() {
+const HOW = [
+  ["1", "Set up your family", "Add grown-ups and kids in a minute."],
+  ["2", "Plan the week", "Auto-plan shares chores fairly; tweak anything."],
+  ["3", "Celebrate the effort", "Review, give kind feedback, and watch goals grow."],
+];
+
+/** First screen of the app: what Homelytics is, then sign up / log in. */
+export default function Hero() {
   const router = useRouter();
-  const { memberId, signIn } = useSession();
-  const q = useQuery(async (r) => ({ household: await r.getHousehold(), members: await r.listMembers() }));
+  const { account, ready, startDemo } = useAuth();
+  const repo = useRepository();
 
-  // Returning visitor with a saved profile: go straight to their home.
+  // Signed-in account: skip the hero.
   useEffect(() => {
-    if (q.status !== "ready" || !memberId) return;
-    const me = q.data.members.find((m) => m.id === memberId);
-    if (me) router.replace(me.role === "parent" ? "/parent" : "/child");
-  }, [q, memberId, router]);
-
-  const pick = (m: Member) => {
-    signIn(m.id);
-    router.push(m.role === "parent" ? "/parent" : "/child");
-  };
+    if (!ready || !account) return;
+    router.replace("/profiles");
+  }, [ready, account, router]);
 
   return (
-    <div className="min-h-dvh">
-      <DemoBanner />
-      <main id="main" className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 py-8 sm:py-12">
-        <Logo className="w-64 sm:w-80" priority />
-        <QueryBoundary query={q}>
-          {({ household, members }) => {
-            if (members.length === 0) {
-              return (
-                <EmptyState
-                  icon="🏡"
-                  title="Let's set up your family"
-                  description="Add the people in your home. It takes about a minute."
-                  action={<LinkButton href="/onboarding">Start family setup</LinkButton>}
-                />
-              );
-            }
-            const parents = members.filter((m) => m.role === "parent");
-            const kids = members.filter((m) => m.role === "child");
-            return (
-              <>
-                <div className="text-center">
-                  <h1 className="text-3xl font-extrabold text-forest-900">Who&apos;s using Homelytics?</h1>
-                  <p className="mt-1 text-ink-soft">{household.name}. Pick your profile to continue.</p>
-                </div>
-                <section aria-labelledby="kids" className="w-full">
-                  <h2 id="kids" className="mb-3 text-sm font-bold uppercase tracking-wide text-ink-muted">Children</h2>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {kids.map((m) => <ProfileCard key={m.id} member={m} onPick={() => pick(m)} />)}
-                  </div>
-                </section>
-                <section aria-labelledby="parents" className="w-full">
-                  <h2 id="parents" className="mb-3 text-sm font-bold uppercase tracking-wide text-ink-muted">Parents</h2>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {parents.map((m) => <ProfileCard key={m.id} member={m} onPick={() => pick(m)} />)}
-                  </div>
-                </section>
-                <InstallHint />
-                <Link href="/onboarding" className="text-sm font-semibold text-forest-700 underline underline-offset-4">
-                  Set up my own family
-                </Link>
-              </>
-            );
-          }}
-        </QueryBoundary>
+    <div className="relative min-h-dvh overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute -left-32 top-24 size-96 rounded-full bg-celadon-500/10 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-10 size-96 rounded-full bg-gold-500/10 blur-3xl" />
+      <main id="main" className="relative mx-auto flex min-h-dvh max-w-5xl flex-col px-6 pb-[calc(2.5rem+var(--sab))] pt-10 sm:px-10">
+        <header className="flex items-center justify-between">
+          <Logo className="w-36 sm:w-44" priority />
+          <Link href="/auth?mode=login" className="rounded-full px-4 py-2 text-sm font-semibold text-ink-soft transition-colors hover:bg-indigo-700 hover:text-heading">Log in</Link>
+        </header>
+
+        <section className="flex flex-1 flex-col justify-center py-12 sm:py-16">
+          <p className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-gold-500/40 bg-gold-faint px-3.5 py-1.5 text-sm font-semibold text-gold-400">
+            <span aria-hidden>✨</span> The family chore app that feels fair
+          </p>
+          <h1 className="max-w-3xl text-[2.6rem] font-extrabold leading-[1.05] sm:text-6xl">
+            Share the work.<br />
+            <span className="text-gold-500">Celebrate the effort.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">
+            Homelytics helps families split chores fairly, set clear expectations, and turn everyday help into goals kids are proud of.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <LinkButton href="/auth?mode=signup" size="lg" className="sm:min-w-48">Get started, it&apos;s free</LinkButton>
+            <LinkButton href="/auth?mode=login" size="lg" variant="secondary" className="sm:min-w-40">I have an account</LinkButton>
+          </div>
+          <button
+            type="button"
+            onClick={() => { if (isDemoRepository(repo)) repo.reset(); startDemo(); router.push("/profiles"); }}
+            className="mt-4 w-fit text-sm font-semibold text-celadon-300 underline decoration-celadon-600 underline-offset-4 transition-colors hover:text-heading"
+          >
+            Or explore a sample family first →
+          </button>
+        </section>
+
+        <section aria-labelledby="why" className="pb-10">
+          <h2 id="why" className="sr-only">Why families use Homelytics</h2>
+          <ul className="grid gap-4 sm:grid-cols-3">
+            {VALUES.map((v, i) => (
+              <li key={v.title} className="rounded-card border border-line bg-surface/80 p-6 shadow-card" style={{ animationDelay: `${120 + i * 60}ms` }}>
+                <span aria-hidden className="text-3xl">{v.icon}</span>
+                <h3 className="mt-3 text-lg font-bold">{v.title}</h3>
+                <p className="mt-1.5 leading-relaxed text-ink-soft">{v.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="how" className="pb-10">
+          <h2 id="how" className="mb-5 text-2xl font-extrabold">How it works</h2>
+          <ol className="grid gap-4 sm:grid-cols-3">
+            {HOW.map(([n, t, d]) => (
+              <li key={n} className="flex gap-4 rounded-card border border-line bg-surface/60 p-5">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold-500 font-bold text-indigo-900">{n}</span>
+                <span><span className="block font-bold text-heading">{t}</span><span className="text-sm text-ink-soft">{d}</span></span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <InstallHint />
+        <p className="mt-6 text-center text-xs text-ink-muted">Demo build: family data is saved on this device only.</p>
+        {!ready && <span className="sr-only">Loading</span>}
       </main>
     </div>
   );

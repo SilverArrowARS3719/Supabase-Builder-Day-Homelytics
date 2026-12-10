@@ -16,7 +16,7 @@ export default function ChoresPage() {
           chores.length === 0 ? (
             <EmptyState icon="🧹" title="No chores yet" description="Create your first chore with a quality checklist." action={<LinkButton href="/parent/chores/new">Create a chore</LinkButton>} />
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-4 sm:grid-cols-2">
               {chores.map((c) => (
                 <li key={c.id}>
                   <Link href={`/parent/chores/${c.id}`} className="block h-full">

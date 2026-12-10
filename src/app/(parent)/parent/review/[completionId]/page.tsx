@@ -62,7 +62,7 @@ export default function ReviewDetailPage() {
           <>
             <p className="mb-2"><Link href="/parent/review" className="text-sm font-semibold text-forest-700 underline underline-offset-4">← Review</Link></p>
             <PageHeader title={chore.name} subtitle={`Submitted by ${child.name} · ${formatTimestamp(completion.submittedAt)}`} action={<StatusPill status={completion.status} />} />
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               <Card className="md:col-span-2">
                 <div className="flex items-center gap-3">
                   <Avatar member={child} size="lg" />

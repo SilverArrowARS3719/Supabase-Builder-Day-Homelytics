@@ -53,7 +53,7 @@ export default function ChildRewardsPage() {
               <section aria-labelledby="goals">
                 <CardHeader title={<span id="goals">Your goals</span>} />
                 {goals.length === 0 ? <EmptyState icon="🎯" title="No goals yet" description={rules.allowCustomRewardRequests ? "Suggest something below, and your parent can turn it into a goal." : "Pick something from the shop below."} /> : (
-                  <ul className="grid gap-3 sm:grid-cols-2">{goals.map((g) => (
+                  <ul className="grid gap-4 sm:grid-cols-2">{goals.map((g) => (
                     <li key={g.id}><Card>
                       <div className="flex items-start justify-between gap-2"><span aria-hidden className="text-3xl">{g.emoji}</span><Badge tone="brand">Set by your parent</Badge></div>
                       <h2 className="mt-1 text-lg font-bold text-forest-900">{g.title}</h2>
@@ -70,7 +70,7 @@ export default function ChildRewardsPage() {
 
               <section aria-labelledby="shop">
                 <CardHeader title={<span id="shop">Reward shop</span>} />
-                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{shop.map((r) => (
+                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{shop.map((r) => (
                   <li key={r.id}><Card className="flex h-full flex-col">
                     <div className="flex items-start justify-between"><span aria-hidden className="text-3xl">{r.emoji}</span><PointsChip points={r.pointsCost} /></div>
                     <h2 className="mt-1 font-bold text-forest-900">{r.title}</h2>

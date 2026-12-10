@@ -41,8 +41,8 @@ export default function PointsPage() {
         {({ members, events, balances }) => {
           const kids = members.filter((m) => m.role === "child");
           return (
-            <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="flex flex-col gap-5">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {balances.map(([id, bal]) => { const m = members.find((x) => x.id === id)!; return (
                   <Card key={id} className="flex items-center gap-3"><Avatar member={m} /><div><p className="font-semibold">{m.name}</p><PointsChip points={bal} /></div></Card>
                 ); })}

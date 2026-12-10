@@ -61,7 +61,7 @@ export default function TimelinePage() {
           });
           const awarded = thisWeek.reduce((sum, event) => sum + (event.pointsDelta > 0 ? event.pointsDelta : 0), 0);
           return (
-            <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
               <div>
                 <div className="mb-4">
                   <SegmentedControl value={filter} onChange={setFilter} options={FILTERS} label="Filter family activity" />

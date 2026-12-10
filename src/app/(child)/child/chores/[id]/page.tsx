@@ -45,7 +45,7 @@ export default function ChildChorePage() {
             <PageHeader title={chore.name} subtitle={chore.description} action={<StatusPill status={assignment.status} />} />
             <div className="mb-4 flex flex-wrap gap-2"><Badge tone="brand">{chore.room}</Badge><Badge>{formatDay(assignment.dueDate)}</Badge>{chore.estimatedMinutes && <Badge>about {chore.estimatedMinutes} min</Badge>}<PointsChip points={chore.rewardPoints} /></div>
 
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-5">
               <Card>
                 <CardHeader title="What “done well” looks like" subtitle={canSubmit ? "Tick each one as you finish it." : undefined} />
                 {canSubmit && (<div className="mb-3 flex items-center gap-3"><ProgressBar value={checked.length} max={chore.checklist.length} label="Checklist progress" className="flex-1" /><span className="text-sm font-semibold tabular-nums text-ink-soft">{checked.length}/{chore.checklist.length}</span></div>)}

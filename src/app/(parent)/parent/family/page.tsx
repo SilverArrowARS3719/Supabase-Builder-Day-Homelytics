@@ -26,7 +26,7 @@ export default function FamilyPage() {
         {({ household, members, balances }) => (
           <>
             <p className="mb-3 font-semibold text-ink-soft">{household.name}</p>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {members.map((m) => (
                 <li key={m.id}>
                   <Link href={`/parent/family/${m.id}`}>

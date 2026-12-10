@@ -20,7 +20,7 @@ export default function ChildPointsPage() {
       <PageHeader title="My points" subtitle="Everything that changed your points, and why." />
       <QueryBoundary query={q}>
         {({ balance, events, members }) => (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
             <Card className="flex items-center justify-between border-gold-500/30 bg-indigo-700"><span className="font-semibold text-ink-soft">Current balance</span><span className="text-3xl font-extrabold text-gold-500">⭐ <AnimatedNumber value={balance} /></span></Card>
             <SegmentedControl label="Filter history" value={filter} onChange={setFilter} options={[{ value: "all", label: "Everything" }, { value: "withheld", label: "Withheld & removed" }]} />
             {events.length === 0 ? <EmptyState icon="📒" title={filter === "withheld" ? "Nothing withheld" : "No history yet"} description={filter === "withheld" ? "If points are ever withheld or removed, you'll see the reason here." : "Finish a chore to see your first points."} /> : <LedgerList events={events} members={members} showMember={false} />}

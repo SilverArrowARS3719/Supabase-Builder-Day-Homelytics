@@ -185,7 +185,7 @@ h1, h2, h3, h4 {
 }
 
 /* Page content eases in; stagger kept tiny (40ms) so it never feels slow. */
-#main > * {
+#main > *:not(.section-tabs) {
   animation: fade-up 280ms var(--ease-snap) both;
 }
 #main > *:nth-child(2) { animation-delay: 40ms; }

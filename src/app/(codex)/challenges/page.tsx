@@ -129,7 +129,7 @@ export default function ChallengesPage() {
           if (challenges == null) return null;
           return (
             <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <Card><p className="text-2xl font-extrabold text-heading">{challenges.filter((c) => c.status === "open").length}</p><p className="text-xs text-ink-muted">open now</p></Card>
                 <Card><p className="text-2xl font-extrabold text-heading">{challenges.filter((c) => c.status === "celebrated").length}</p><p className="text-xs text-ink-muted">celebrated</p></Card>
                 <Card><p className="text-2xl font-extrabold text-gold-400">Optional</p><p className="text-xs text-ink-muted">no penalty for skipping</p></Card>
@@ -139,7 +139,7 @@ export default function ChallengesPage() {
                 <Card>
                   <h2 className="text-lg font-extrabold text-heading">New challenge</h2>
                   <form
-                    className="mt-3 grid gap-3 md:grid-cols-2"
+                    className="mt-3 grid gap-4 md:grid-cols-2"
                     onSubmit={(event) => {
                       event.preventDefault();
                       const data = new FormData(event.currentTarget);
@@ -196,7 +196,7 @@ export default function ChallengesPage() {
               {challenges.length === 0 ? (
                 <EmptyState icon="✨" title="No challenges yet" description={me.role === "parent" ? "Create an optional challenge when the family wants a little extra." : "A parent can add an optional challenge. Your usual chores stay as they are."} />
               ) : (
-                <div className="grid gap-3 lg:grid-cols-2">
+                <div className="grid gap-5 lg:grid-cols-2">
                   {challenges.map((challenge) => {
                     const mine = challenge.eligibleIds.includes(me.id);
                     const people = challenge.eligibleIds.map(nameOf).join(", ");

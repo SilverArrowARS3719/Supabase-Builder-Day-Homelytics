@@ -33,10 +33,10 @@ export default function ExtraRequestsPage() {
           const target = approve ? who(approve.requestedById) : null;
           const options = target ? chores.filter((c) => isEligible(c, target)) : [];
           return (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-5">
               {!rules.allowExtraChoreRequests && <p className="rounded-control bg-warning-soft px-4 py-3 text-sm text-warning">Extra chore requests are turned off in your household rules, so children can&apos;t send new ones.</p>}
               {pending.length === 0 ? <EmptyState icon="🙋" title="No requests waiting" description="When a child offers to do an extra chore it shows up here." /> : (
-                <ul className="grid gap-3 sm:grid-cols-2">{pending.map((r) => (
+                <ul className="grid gap-4 sm:grid-cols-2">{pending.map((r) => (
                   <li key={r.id}><Card>
                     <div className="flex items-center gap-2"><Avatar member={who(r.requestedById)} size="sm" /><span className="font-semibold">{who(r.requestedById).name}</span><span className="text-xs text-ink-muted">{formatTimestamp(r.createdAt)}</span></div>
                     <p className="mt-2 text-ink">“{r.message || chores.find((c) => c.id === r.preferredChoreId)?.name}”</p>

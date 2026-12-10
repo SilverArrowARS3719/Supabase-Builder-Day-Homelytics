@@ -160,7 +160,7 @@ function ManageModal({ assignment, chore, members, onClose }: { assignment: Chor
   return (
     <>
       <Modal open onClose={onClose} title={chore.name} footer={editable ? <Button variant="danger" onClick={() => setConfirm(true)}>Remove from plan</Button> : undefined}>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
           <div className="flex flex-wrap gap-2"><Badge tone="brand">{chore.room}</Badge><Badge>Effort {chore.effortPoints}</Badge><StatusPill status={assignment.status} /><span className="text-sm text-ink-muted">{formatDay(assignment.dueDate, { long: true })}</span></div>
           {assignment.allocationNote && <p className="rounded-control bg-forest-50 p-3 text-sm text-ink-soft"><span className="font-semibold">Why {who?.name}? </span>{assignment.allocationNote}</p>}
           {editable ? (

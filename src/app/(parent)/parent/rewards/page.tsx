@@ -44,9 +44,9 @@ function Requests({ members, requests }: Data) {
   const done = requests.filter((r) => r.status !== "pending");
   const who = (id: string) => members.find((m) => m.id === id)!;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {pending.length === 0 ? <EmptyState icon="💡" title="No goal requests waiting" description="When a child suggests a custom reward, it appears here." /> : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {pending.map((r) => (
             <li key={r.id}><Card>
               <div className="flex items-center gap-2"><Avatar member={who(r.requestedById)} size="sm" /><span className="font-semibold">{who(r.requestedById).name} suggests</span></div>
@@ -94,9 +94,9 @@ function Redemptions({ members, rewards, redemptions }: Data) {
   const active = redemptions.filter((r) => r.status === "requested" || r.status === "approved");
   const history = redemptions.filter((r) => r.status !== "requested" && r.status !== "approved");
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {active.length === 0 ? <EmptyState icon="🎁" title="No redemptions waiting" description="When a child asks to redeem points, you'll approve it here." /> : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {active.map((r) => (
             <li key={r.id}><Card>
               <div className="flex items-center gap-2"><Avatar member={who(r.memberId)} size="sm" /><span className="font-semibold">{who(r.memberId).name}</span><StatusPill status={r.status} /></div>
@@ -128,9 +128,9 @@ function Shop({ members, rewards }: Data) {
   const catalogue = rewards.filter((r) => r.origin === "catalogue");
   const goals = rewards.filter((r) => r.origin === "child_request");
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="flex justify-end"><Button onClick={() => open("new")}>+ Add reward</Button></div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {catalogue.map((r) => (
           <li key={r.id}><Card className={r.active ? "" : "opacity-60"}>
             <div className="flex items-start justify-between gap-2"><span aria-hidden className="text-3xl">{r.emoji}</span><PointsChip points={r.pointsCost} /></div>
@@ -143,7 +143,7 @@ function Shop({ members, rewards }: Data) {
       </ul>
       {goals.length > 0 && (<>
         <CardHeader title="Personal goals you approved" subtitle="Targets are set by you and read-only for children." />
-        <ul className="grid gap-3 sm:grid-cols-2">{goals.map((g) => <li key={g.id}><Card className="flex items-center gap-3"><Avatar member={members.find((m) => m.id === g.forMemberId)!} size="sm" /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{g.title}</p><p className="text-xs text-ink-muted">{members.find((m) => m.id === g.forMemberId)?.name}</p></div><PointsChip points={g.pointsCost} /><Badge tone="brand">Goal</Badge></Card></li>)}</ul></>)}
+        <ul className="grid gap-4 sm:grid-cols-2">{goals.map((g) => <li key={g.id}><Card className="flex items-center gap-3"><Avatar member={members.find((m) => m.id === g.forMemberId)!} size="sm" /><div className="min-w-0 flex-1"><p className="truncate font-semibold">{g.title}</p><p className="text-xs text-ink-muted">{members.find((m) => m.id === g.forMemberId)?.name}</p></div><PointsChip points={g.pointsCost} /><Badge tone="brand">Goal</Badge></Card></li>)}</ul></>)}
       <Modal open={!!editing} onClose={() => setEditing(null)} title={editing === "new" ? "Add a reward" : "Edit reward"} footer={<><Button variant="ghost" onClick={() => setEditing(null)}>Cancel</Button><Button loading={busy} onClick={async () => {
         const input = { title: f.title, description: f.description, emoji: f.emoji, pointsCost: Number(f.cost), conditions: f.conditions };
         const r = await run(() => (editing === "new" ? repo.createReward(input, me.id) : repo.updateReward((editing as Reward).id, input, me.id)), "Reward saved");

@@ -5,6 +5,7 @@ import { RepositoryProvider } from "@/lib/data/provider";
 import { DemoRepository } from "@/lib/data/demo/demo-repository";
 import type { HomelyticsRepository } from "@/lib/data/repository";
 import { SessionProvider } from "@/lib/session/session";
+import { AuthProvider } from "@/lib/session/auth";
 import { ToastProvider } from "@/components/ui";
 
 /**
@@ -20,9 +21,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [repository] = useState(createRepository);
   return (
     <RepositoryProvider repository={repository}>
-      <SessionProvider>
-        <ToastProvider>{children}</ToastProvider>
-      </SessionProvider>
+      <AuthProvider>
+        <SessionProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </SessionProvider>
+      </AuthProvider>
     </RepositoryProvider>
   );
 }

@@ -25,7 +25,7 @@ export default function ChildExtraPage() {
         {({ requests, chores, rules }) => {
           const options = chores.filter((c) => isEligible(c, me));
           return (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-5">
               {rules.allowExtraChoreRequests ? (
                 <Card>
                   <CardHeader title="Offer to help" />

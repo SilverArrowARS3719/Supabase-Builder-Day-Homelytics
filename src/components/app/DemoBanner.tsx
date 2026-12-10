@@ -17,7 +17,9 @@ export function DemoBanner() {
     <>
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-sun-500 px-3 py-1.5 text-center text-xs font-semibold text-forest-950">
         <span>
-          DEMO MODE: sample family, saved only in this browser. Profile switching is not real sign-in.
+          <span className="font-bold">Demo mode</span>
+          <span className="hidden sm:inline">: family data is saved only on this device; profile switching is not secure sign-in.</span>
+          <span className="sm:hidden"> · data stays on this device</span>
         </span>
         <button type="button" onClick={() => setConfirm(true)} className="rounded-md px-2 py-0.5 underline underline-offset-2 hover:bg-sun-400">
           Reset demo data

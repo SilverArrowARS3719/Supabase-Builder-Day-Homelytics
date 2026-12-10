@@ -76,7 +76,7 @@ export default function CompanionPage() {
   return (
     <>
       <PageHeader title="Your companion" subtitle="Pick a friendly sidekick. Encouragement only — no streaks, guilt, or penalties." />
-      <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <Card className="flex flex-col items-center bg-gradient-to-b from-indigo-700 to-indigo-950 text-center">
           <button
             type="button"
@@ -108,7 +108,7 @@ export default function CompanionPage() {
             </div>
             <Badge tone="brand">{companions.length} available</Badge>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {companions.map((companion, index) => {
               const on = selected === index;
               return (
