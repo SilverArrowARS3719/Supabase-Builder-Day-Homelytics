@@ -34,17 +34,18 @@ export function Modal({
         if (e.target === ref.current) onClose();
       }}
       aria-labelledby="modal-title"
-      className="m-auto w-[min(32rem,calc(100vw-1.5rem))] rounded-card border border-line bg-surface p-0 text-ink shadow-pop"
+      className="sheet m-auto w-[min(32rem,calc(100vw-1.5rem))] rounded-card border border-line bg-surface p-0 text-ink shadow-pop"
     >
       {open && (
         <div className="flex max-h-[85dvh] flex-col">
+          <span aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-indigo-500 sm:hidden" />
           <div className="overflow-y-auto p-5 sm:p-6">
             <h2 id="modal-title" className="mb-3 text-xl font-bold text-forest-900">
               {title}
             </h2>
             {children}
           </div>
-          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-cream-50 p-4">{footer}</div>}
+          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-cream-50 p-4 pb-[calc(1rem+var(--sab))] sm:pb-4">{footer}</div>}
         </div>
       )}
     </dialog>

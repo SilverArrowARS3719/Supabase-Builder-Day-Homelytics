@@ -4,7 +4,7 @@ import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttribu
 import { cn } from "./cn";
 
 const control =
-  "w-full min-h-11 rounded-control border border-line bg-raised px-3.5 py-2 text-[0.95rem] text-ink placeholder:text-ink-muted/70 focus:border-gold-500/70 focus:outline-none focus:ring-2 focus:ring-gold-500/30 disabled:bg-surface disabled:text-ink-muted";
+  "w-full min-h-11 rounded-control border border-line bg-raised px-3.5 py-2 text-base sm:text-[0.95rem] text-ink placeholder:text-ink-muted/70 focus:border-gold-500/70 focus:outline-none focus:ring-2 focus:ring-gold-500/30 disabled:bg-surface disabled:text-ink-muted";
 
 export function Field({
   label,

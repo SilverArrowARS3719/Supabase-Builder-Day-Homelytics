@@ -10,6 +10,7 @@ import { Avatar, Badge, EmptyState, LinkButton } from "@/components/ui";
 import { DemoBanner } from "@/components/app/DemoBanner";
 import { Logo } from "@/components/app/Logo";
 import { QueryBoundary } from "@/components/app/QueryBoundary";
+import { InstallHint } from "@/components/app/InstallHint";
 
 function ProfileCard({ member, onPick }: { member: Member; onPick: () => void }) {
   return (
@@ -80,6 +81,7 @@ export default function ProfilePicker() {
                     {parents.map((m) => <ProfileCard key={m.id} member={m} onPick={() => pick(m)} />)}
                   </div>
                 </section>
+                <InstallHint />
                 <Link href="/onboarding" className="text-sm font-semibold text-forest-700 underline underline-offset-4">
                   Set up my own family
                 </Link>

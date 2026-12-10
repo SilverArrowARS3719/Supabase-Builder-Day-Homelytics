@@ -92,7 +92,7 @@ export function AppShell({ member, children }: { member: Member; children: React
       <div className="flex min-w-0 flex-1 flex-col">
         <DemoBanner />
         {/* mobile top bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-canvas/85 px-4 py-2 backdrop-blur-md md:hidden">
+        <header className="sticky top-[var(--sat)] z-30 flex items-center justify-between border-b border-line bg-canvas/85 px-4 py-2 backdrop-blur-md md:hidden">
           <Link href={member.role === "parent" ? "/parent" : "/child"} aria-label="Homelytics home">
             <Logo className="w-28" />
           </Link>
@@ -102,10 +102,10 @@ export function AppShell({ member, children }: { member: Member; children: React
           </button>
         </header>
 
-        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-5 sm:px-6 md:pb-10 md:pt-8">{children}</main>
+        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-[calc(7rem+var(--sab))] pt-5 sm:px-6 md:pb-10 md:pt-8">{children}</main>
 
         {/* mobile bottom bar */}
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-indigo-950/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" style={{ gridTemplateColumns: `repeat(${bottom.length + (overflow.length ? 1 : 0)}, minmax(0, 1fr))` }}>
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-indigo-950/90 pb-[var(--sab)] backdrop-blur md:hidden" style={{ gridTemplateColumns: `repeat(${bottom.length + (overflow.length ? 1 : 0)}, minmax(0, 1fr))` }}>
           {bottom.map((i) => {
             const active = isActive(pathname, i.href, hrefs);
             const n = countFor(i);

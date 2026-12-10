@@ -226,3 +226,48 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Installed-app (PWA) layer ---------- */
+:root {
+  /* device safe areas (notch / Dynamic Island / home indicator) */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+body {
+  padding-top: var(--sat);
+  padding-left: var(--sal);
+  padding-right: var(--sar);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+}
+/* solid strip behind the iOS status bar so scrolled content never shows through it */
+.status-bar-scrim {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--sat);
+  background: var(--color-canvas);
+  z-index: 55;
+  pointer-events: none;
+}
+nav a, nav button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Dialogs become bottom sheets on phones (native-feeling, thumb-reachable). */
+@media (max-width: 639px) {
+  dialog.sheet {
+    margin: auto 0 0 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 1.5rem 1.5rem 0 0;
+    border-bottom: 0;
+  }
+  dialog.sheet[open] {
+    animation: sheet-up 320ms var(--ease-drawer) both;
+  }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
