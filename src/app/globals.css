@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+/*
+ * Homelytics design tokens (owner: Claude / work/claude).
+ *
+ * Brand palette (project lead):
+ *   Primary   Indigo  #0B1325  backgrounds, navigation, structure
+ *   Text      Celadon #A9CDBE  main text and calm supporting accents
+ *   Attention Gold    #F2B53A  important buttons, key numbers, progress, highlights
+ *
+ * Everything else is a tint/shade of those three so the UI stays calm and
+ * gold stays meaningful. Use semantic utilities (bg-surface, text-ink,
+ * text-heading, bg-gold ...) rather than raw hex.
+ *
+ * Legacy `forest-*`, `sun-*`, `cream-*` names are kept as aliases so existing
+ * screens (and other workstreams' code) pick up the new palette automatically.
+ */
+@theme {
+  /* indigo: structure */
+  --color-indigo-950: #070d1a;
+  --color-indigo-900: #0b1325; /* PRIMARY */
+  --color-indigo-800: #111b33;
+  --color-indigo-700: #17233f;
+  --color-indigo-600: #1f2e52;
+  --color-indigo-500: #2b3e6b;
+
+  /* celadon: text + calm accents */
+  --color-celadon-50: #eef7f2;
+  --color-celadon-100: #d3e8de;
+  --color-celadon-300: #a9cdbe; /* TEXT */
+  --color-celadon-400: #8db5a4;
+  --color-celadon-500: #6f9b88;
+  --color-celadon-600: #4e7767;
+
+  /* gold: attention */
+  --color-gold-300: #f8d58a;
+  --color-gold-400: #f6c766;
+  --color-gold-500: #f2b53a; /* ATTENTION */
+  --color-gold-600: #d99b1c;
+  --color-gold-soft: rgb(242 181 58 / 0.14);
+  --color-gold-faint: rgb(242 181 58 / 0.07);
+
+  /* semantic */
+  --color-canvas: var(--color-indigo-900);
+  --color-surface: var(--color-indigo-800);
+  --color-raised: var(--color-indigo-700);
+  --color-line: #22325a;
+  --color-heading: var(--color-celadon-50);
+  --color-ink: var(--color-celadon-300);
+  --color-ink-soft: #94b9a9;
+  --color-ink-muted: #7b9c8f;
+  --color-brand: var(--color-indigo-900);
+  --color-accent: var(--color-gold-500);
+  --color-gold: var(--color-gold-500);
+
+  /* status: gentle on dark, nothing shouts at a child */
+  --color-success: #84d6a6;
+  --color-success-soft: rgb(132 214 166 / 0.14);
+  --color-warning: var(--color-gold-500);
+  --color-warning-soft: rgb(242 181 58 / 0.14);
+  --color-danger: #f59a8f;
+  --color-danger-soft: rgb(245 120 105 / 0.15);
+  --color-info: #8cc4f0;
+  --color-info-soft: rgb(140 196 240 / 0.15);
+
+  /* member colours (avatars, planner) */
+  --color-member-leaf: #4e9a7c;
+  --color-member-sun: #e5a91f;
+  --color-member-sky: #3b8bb8;
+  --color-member-berry: #b24a7c;
+  --color-member-coral: #d9694a;
+  --color-member-plum: #7a5ab0;
+
+  /* legacy aliases -> new palette */
+  --color-forest-950: var(--color-indigo-950);
+  --color-forest-900: var(--color-celadon-50); /* was heading ink */
+  --color-forest-800: var(--color-indigo-600);
+  --color-forest-700: var(--color-gold-400); /* links / on-switch */
+  --color-forest-500: var(--color-celadon-500);
+  --color-forest-300: var(--color-celadon-600);
+  --color-forest-100: var(--color-indigo-600);
+  --color-forest-50: #131f3a;
+  --color-sun-600: var(--color-gold-600);
+  --color-sun-500: var(--color-gold-500);
+  --color-sun-400: var(--color-gold-400);
+  --color-sun-100: rgb(242 181 58 / 0.16);
+  --color-sun-50: rgb(242 181 58 / 0.08);
+  --color-cream-50: #0e182d;
+  --color-cream-100: #16223f;
+  --color-cream-200: #26365e;
+
+  --font-display: var(--font-nunito), ui-rounded, "Nunito", system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px rgb(2 6 16 / 0.35);
+  --shadow-pop: 0 18px 48px rgb(2 6 16 / 0.55), 0 0 0 1px rgb(169 205 190 / 0.08);
+  --shadow-glow: 0 0 0 1px rgb(242 181 58 / 0.5), 0 8px 28px rgb(242 181 58 / 0.25);
+
+  /* motion: strong ease-out for responsiveness; short durations */
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --animate-fade-up: fade-up 280ms var(--ease-snap) both;
+  --animate-pop-in: pop-in 200ms var(--ease-snap) both;
+  --animate-toast-in: toast-in 260ms var(--ease-snap) both;
+  --animate-grow-x: grow-x 700ms var(--ease-snap) both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-tick: tick 260ms var(--ease-snap) both;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.96) translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes grow-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 0.9; }
+  }
+  @keyframes tick {
+    0% { transform: scale(0.6); opacity: 0; }
+    60% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 1px rgb(242 181 58 / 0.35), 0 4px 18px rgb(242 181 58 / 0.12); }
+    50% { box-shadow: 0 0 0 1px rgb(242 181 58 / 0.7), 0 6px 28px rgb(242 181 58 / 0.32); }
+  }
+}
+
+/* Interactive card: lifts on hover, presses on tap. */
+@utility lift {
+  transition: transform 180ms var(--ease-snap), border-color 180ms var(--ease-snap), box-shadow 180ms var(--ease-snap), background-color 180ms var(--ease-snap);
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-celadon-600);
+    box-shadow: var(--shadow-pop);
+  }
+  &:active {
+    transform: translateY(0) scale(0.985);
+    transition-duration: 90ms;
+  }
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  background:
+    radial-gradient(60rem 36rem at 92% -8%, rgb(242 181 58 / 0.07), transparent 62%),
+    radial-gradient(52rem 40rem at -8% 108%, rgb(169 205 190 / 0.07), transparent 60%),
+    var(--color-canvas);
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--color-heading);
+}
+
+::selection {
+  background: rgb(242 181 58 / 0.35);
+  color: var(--color-celadon-50);
+}
+
+/* Page content eases in; stagger kept tiny (40ms) so it never feels slow. */
+#main > * {
+  animation: fade-up 280ms var(--ease-snap) both;
+}
+#main > *:nth-child(2) { animation-delay: 40ms; }
+#main > *:nth-child(3) { animation-delay: 80ms; }
+#main > *:nth-child(4) { animation-delay: 120ms; }
+#main > *:nth-child(n + 5) { animation-delay: 150ms; }
+
+dialog[open] {
+  animation: pop-in 200ms var(--ease-snap) both;
+}
+dialog::backdrop {
+  background: rgb(4 8 18 / 0.7);
+  backdrop-filter: blur(3px);
+  animation: backdrop-in 200ms ease-out both;
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* dark, slim scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2b3e6b transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,16 +1,23 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 /**
- * Browser Supabase client. Uses the anon key only.
- * next.config.mjs copies SUPABASE_URL and SUPABASE_ANON_KEY onto the NEXT_PUBLIC_* names.
+ * Browser Supabase client. ANON KEY ONLY (safe in the browser because access is
+ * controlled by Row Level Security). The service-role key must never be used
+ * here: privileged operations belong in server-side functions.
+ *
+ * Returns null when env vars are not configured, so the app still runs in
+ * demo mode with the in-memory DemoRepository.
  */
-export function createBrowserClient(): SupabaseClient {
+let cached: SupabaseClient | null | undefined;
+
+export function getSupabaseBrowserClient(): SupabaseClient | null {
+  if (cached !== undefined) return cached;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anonKey) {
-    throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY.");
-  }
-  return createClient(url, anonKey, {
-    auth: { persistSession: true, autoRefreshToken: true },
-  });
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  cached = url && anon ? createClient(url, anon) : null;
+  return cached;
+}
+
+export function isSupabaseConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }
