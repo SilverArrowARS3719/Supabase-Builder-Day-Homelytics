@@ -116,4 +116,8 @@ Overdue policy is stored (`leave`, `rollover`, `reassign`) and not applied by a 
 
 ## Branch
 
-`work/cursor`, pulled from `main` at `9cfa48e`. Open a draft pull request into `main`.
+`work/cursor`, based on `main` at `9cfa48e`.
+
+Implementation commit: `7463ae6df810ca9b468870795e53fe6ee86a62f4`.
+
+Draft pull request into `main` from `work/cursor`.
