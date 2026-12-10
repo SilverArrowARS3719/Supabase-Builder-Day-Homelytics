@@ -9,6 +9,8 @@ import type { NextConfig } from "next";
  * mapped: it is server-only and must never reach client code.
  */
 const nextConfig: NextConfig = {
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   devIndicators: false,
   env: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.SUPABASE_URL ?? "",
